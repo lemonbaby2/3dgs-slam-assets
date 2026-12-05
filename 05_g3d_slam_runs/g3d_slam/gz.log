@@ -1,0 +1,1 @@
+[1;33mWarning [Utils.cc:132][0m [/sdf/world[@name="factory"]/light[@name="sun"]/shadow_caster:/home/nvidia/adv3d/factory3d.sdf:L17]: XML Element[shadow_caster], child of element[light], not defined in SDF. Copying[shadow_caster] as children of [light].

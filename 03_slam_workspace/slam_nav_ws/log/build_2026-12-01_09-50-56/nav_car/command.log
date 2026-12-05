@@ -1,0 +1,4 @@
+Invoking command in '/home/nvidia/slam_nav_ws/build/nav_car': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy /usr/bin/cmake --build /home/nvidia/slam_nav_ws/build/nav_car -- -j20 -l20
+Invoked command in '/home/nvidia/slam_nav_ws/build/nav_car' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy /usr/bin/cmake --build /home/nvidia/slam_nav_ws/build/nav_car -- -j20 -l20
+Invoking command in '/home/nvidia/slam_nav_ws/build/nav_car': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy /usr/bin/cmake --install /home/nvidia/slam_nav_ws/build/nav_car
+Invoked command in '/home/nvidia/slam_nav_ws/build/nav_car' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy /usr/bin/cmake --install /home/nvidia/slam_nav_ws/build/nav_car

@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<!--
+  package.xml —— ROS 2 功能包的"身份证"
+  声明：包名、版本、依赖。colcon build 靠它确定构建顺序。
+  ★ 依赖漏写不会立刻报错，而是在运行时找不到包，错误信息往往指向别处。
+    这里把第 8 章用到的每一个包都列上，学生缺什么一眼能看出来。
+-->
+<package format="3">
+  <name>nav_car</name>
+  <version>1.0.0</version>
+  <description>第 8 章：轮式机器人 slam_toolbox 建图与 Nav2 导航仿真</description>
+  <maintainer email="nvidia@example.com">ROS2 Course</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- 仿真与桥接 -->
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>ros_gz_image</exec_depend>
+  <!-- TF 与可视化 -->
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>joint_state_publisher</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <!-- 建图 -->
+  <exec_depend>slam_toolbox</exec_depend>
+  <!-- 地图保存与发布 -->
+  <exec_depend>nav2_map_server</exec_depend>
+  <exec_depend>nav2_lifecycle_manager</exec_depend>
+  <exec_depend>nav2_util</exec_depend>
+  <!-- 导航 -->
+  <exec_depend>nav2_bringup</exec_depend>
+  <exec_depend>nav2_amcl</exec_depend>
+  <!-- 脚本用 -->
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

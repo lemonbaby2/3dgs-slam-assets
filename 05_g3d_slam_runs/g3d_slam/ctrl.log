@@ -1,0 +1,2 @@
+[INFO] [1793214011.262987318] [sys3d]: sys3d up mode=slam dur=600
+DONE frames={'orb': 15000, 'fpv': 14999, 'wide': 14996} rows=3054

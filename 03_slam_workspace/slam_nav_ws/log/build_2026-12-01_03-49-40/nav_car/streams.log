@@ -1,0 +1,52 @@
+[0.006s] Invoking command in '/home/nvidia/slam_nav_ws/build/nav_car': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy /usr/bin/cmake --build /home/nvidia/slam_nav_ws/build/nav_car -- -j20 -l20
+[0.027s] -- Found ament_cmake: 2.5.6 (/opt/ros/jazzy/share/ament_cmake/cmake)
+[0.143s] -- Override CMake install command with custom implementation using symlinks instead of copying resources
+[0.198s] -- Configuring done (0.2s)
+[0.201s] -- Generating done (0.0s)
+[0.202s] -- Build files have been written to: /home/nvidia/slam_nav_ws/build/nav_car
+[0.218s] Invoked command in '/home/nvidia/slam_nav_ws/build/nav_car' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy /usr/bin/cmake --build /home/nvidia/slam_nav_ws/build/nav_car -- -j20 -l20
+[0.224s] Invoking command in '/home/nvidia/slam_nav_ws/build/nav_car': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy /usr/bin/cmake --install /home/nvidia/slam_nav_ws/build/nav_car
+[0.231s] -- Install configuration: ""
+[0.231s] -- Execute custom install script
+[0.232s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/config/nav2_params.yaml
+[0.232s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/config/nav_bridge.yaml
+[0.232s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/config/slam_params.yaml
+[0.232s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/config/slam_params_noloop.yaml
+[0.232s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/urdf/nav_car.urdf
+[0.232s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/worlds/nav_world.sdf
+[0.233s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/rviz/nav.rviz
+[0.233s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/rviz/nav_astar.rviz
+[0.233s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/rviz/slam_build.rviz
+[0.233s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/models/nav_car/model.config
+[0.233s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/models/nav_car/model.sdf
+[0.233s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/launch/build_map.launch.py
+[0.233s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/launch/nav_demo.launch.py
+[0.234s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/launch/publish_map.launch.py
+[0.234s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/.gitkeep
+[0.234s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/README.md
+[0.234s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/nav_map.pgm
+[0.234s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/nav_map.yaml
+[0.234s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/ament_index/resource_index/package_run_dependencies/nav_car
+[0.234s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/ament_index/resource_index/parent_prefix_path/nav_car
+[0.234s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/environment/ament_prefix_path.sh
+[0.234s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/environment/ament_prefix_path.dsv
+[0.235s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/environment/path.sh
+[0.235s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/environment/path.dsv
+[0.235s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/local_setup.bash
+[0.235s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/local_setup.sh
+[0.235s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/local_setup.zsh
+[0.235s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/local_setup.dsv
+[0.235s] -- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/package.dsv
+[0.244s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/ament_index/resource_index/packages/nav_car
+[0.244s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/cmake/nav_carConfig.cmake
+[0.244s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/cmake/nav_carConfig-version.cmake
+[0.244s] -- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/package.xml
+[0.244s] -- Up-to-date: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car
+[0.244s] -- Installing: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/map_goals.py
+[0.245s] -- Installing: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/08_plot_growth.py
+[0.245s] -- Installing: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/odom_tf.py
+[0.245s] -- Installing: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/06_plots.py
+[0.245s] -- Installing: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/goto_goals.py
+[0.245s] -- Installing: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/set_initial_pose.py
+[0.245s] -- Installing: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/auto_explore.py
+[0.247s] Invoked command in '/home/nvidia/slam_nav_ws/build/nav_car' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy /usr/bin/cmake --install /home/nvidia/slam_nav_ws/build/nav_car

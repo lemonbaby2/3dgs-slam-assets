@@ -1,0 +1,10 @@
+/home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/map_goals.py
+/home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/astar.rviz
+/home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/08_plot_growth.py
+/home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/odom_tf.py
+/home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/06_plots.py
+/home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/astar_planner.py
+/home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/goto_goals.py
+/home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/set_initial_pose.py
+/home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/auto_explore.py
+/home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/slam_build.rviz

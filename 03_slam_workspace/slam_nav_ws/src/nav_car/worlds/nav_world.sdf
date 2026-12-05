@@ -1,0 +1,231 @@
+<?xml version="1.0"?>
+<?xml-model href="http://sdformat.org/schemas/root.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<!--
+  nav_world.sdf —— 第 8 章 slam_toolbox 建图专用场地
+  ==================================================================
+  书圈《ROS 2 机器人操作系统与 Gazebo 机器人仿真》第 8 章 8.4 节的
+  仿真场景，按「走廊 + 中央障碍块」的方式复刻：
+
+      ┌──────────────────────────┐   y=+5
+      │        ↑ 3 m 宽走廊        │
+      │   ┌──────────────┐       │
+      │   │  中央块 6×4   │  ← 车绕着它跑一圈 = 天然回环
+      │   └──────────────┘       │
+      │                          │
+      └──────────────────────────┘   y=-5
+    x = -6                     x = +6
+
+  为什么这么设计（这是本节课的教学重点）：
+    1) 环形走廊 → 车走一圈会「回到起点」，激光看到同一面墙 → slam_toolbox
+       才能做**回环闭合（loop closure）**。没有回环的地图，误差会一直累积，
+       讲不清 SLAM 到底比纯里程计好在哪儿。
+    2) 中央块四个角是直角 → 地图上能明显看出墙角被"切角"了几厘米，
+       这就是分辨率和激光角分辨率的真实代价。
+    3) 场地 12×10 m，激光量程 12 m → 站在任何一点都能看到两面墙，
+       扫描匹配（scan matching）才有足够的几何约束。
+
+  启动：
+      gz sim -s -r nav_world.sdf —headless-rendering   # 无界面（DGX/服务器）
+      gz sim -r nav_world.sdf                           # 有桌面
+
+  ★ 三个静默陷阱（都是本课实测踩过的）：
+    · 少了 gz-sim-sensors-system → ＜sensor> 被忽略，话题永远没发布者，不报错
+    · 少了 gz-sim-scene-broadcaster-system → bridge 起来了但收不到数据
+    · physics 的 max_step_size 写太大（>2 ms）→ 激光扫出来的墙面是斜的
+-->
+<sdf version="1.9">
+  <world name="nav_world">
+
+    <!-- ============ 物理引擎 ============ -->
+    <!-- 1 ms 步长：差速车 0.5 m/s 时每步只走 0.5 mm，
+         激光测距的抖动因此可以忽略。步长放大到 5 ms，墙面会「歪」。 -->
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <!-- ============ 系统插件（缺一个就有一类功能静默失效） ============ -->
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <!-- ★ 传感器系统：相机 + 激光都归它管。render_engine 只认 ogre2。 -->
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <!-- ============ 光照 ============ -->
+    <!-- 建图只吃激光，光照对 SLAM 没影响；但俯视录像要好看，所以给足环境光，
+         避免阴影把走廊压成全黑。 -->
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.95 0.95 0.95 1</diffuse>
+      <specular>0.25 0.25 0.25 1</specular>
+      <direction>-0.35 0.25 -0.9</direction>
+    </light>
+
+    <!-- ============ 地面 ============ -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>30 30</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>30 30</size></plane></geometry>
+          <material>
+            <!-- 地面调亮到 0.55：太暗的话俯视画面里走廊边界看不清，
+                 学生分不出「墙」和「地」。 -->
+            <ambient>0.55 0.57 0.60 1</ambient>
+            <diffuse>0.55 0.57 0.60 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ================================================================
+         外墙：4 段，组成 12 × 10 m 的矩形
+         墙厚 0.2 m、高 1.2 m。高度 > 激光安装高度(0.25 m) 就够了，
+         做 1.2 m 是为了俯视录像里能看出「立体感」。
+         pose 的 z 要写 height/2 = 0.6，让墙从 z=0 立起来，
+         写 0 的话墙会一半埋进地里（collision 只剩一半高）。
+         ================================================================ -->
+    <model name="wall_south">
+      <static>true</static>
+      <pose>0 -5 0.6 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>12.4 0.2 1.2</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>12.4 0.2 1.2</size></box></geometry>
+          <material><ambient>0.80 0.80 0.84 1</ambient><diffuse>0.80 0.80 0.84 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_north">
+      <static>true</static>
+      <pose>0 5 0.6 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>12.4 0.2 1.2</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>12.4 0.2 1.2</size></box></geometry>
+          <material><ambient>0.80 0.80 0.84 1</ambient><diffuse>0.80 0.80 0.84 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_west">
+      <static>true</static>
+      <pose>-6 0 0.6 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.2 10.4 1.2</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.2 10.4 1.2</size></box></geometry>
+          <material><ambient>0.80 0.80 0.84 1</ambient><diffuse>0.80 0.80 0.84 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_east">
+      <static>true</static>
+      <pose>6 0 0.6 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.2 10.4 1.2</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.2 10.4 1.2</size></box></geometry>
+          <material><ambient>0.80 0.80 0.84 1</ambient><diffuse>0.80 0.80 0.84 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ================================================================
+         中央块：6 × 4 × 1.2 m 的实心长方体
+         它把场地切成一条 3 m 宽的环形走廊 —— 车绕一圈就是回环，
+         这是 slam_toolbox 做 loop closure 的必要条件。
+         颜色选深蓝，和浅色外墙区分：俯视录像里一眼看清车绕的是哪一圈。
+         ================================================================ -->
+    <model name="center_block">
+      <static>true</static>
+      <!-- ★ 偏心放置（0.8, 0.5）并且尺寸改成 5.6x3.6：
+           原先是严格居中的 6x4，四条走廊一样宽 3 m，激光看到的
+           四个拐角几何完全等价 —— slam_toolbox 的回环检测会把
+           "东走廊"错认成"南走廊"，位姿图被拉歪，地图长出一圈拖影。
+           把块偏心、把走廊做成 4.0/2.4/3.7/2.7 四种不同宽度之后，
+           每段走廊都有了独一无二的"指纹"，回环就不再误判。
+           这正是一个真实工程教训：不是所有场地都适合做 SLAM。 -->
+      <pose>0.8 0.5 0.6 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>5.6 3.6 1.2</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>5.6 3.6 1.2</size></box></geometry>
+          <material><ambient>0.24 0.35 0.55 1</ambient><diffuse>0.24 0.35 0.55 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ============ 四个柱子：给扫描匹配一点「非对称」特征 ============
+         纯矩形场地的四个角，在激光里长得几乎一样（90° 对称），
+         scan matching 容易把「东墙」认成「南墙」，地图就会出现错层。
+         加 4 根位置不对称的柱子，等于给每段走廊打了"指纹"。 -->
+    <model name="pillar_a">
+      <static>true</static>
+      <pose>5.0 -3.3 0.6 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.18</radius><length>1.2</length></cylinder></geometry></collision>
+        <visual name="v">
+          <geometry><cylinder><radius>0.18</radius><length>1.2</length></cylinder></geometry>
+          <material><ambient>0.86 0.58 0.22 1</ambient><diffuse>0.86 0.58 0.22 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="pillar_b">
+      <static>true</static>
+      <pose>-5.1 -2.0 0.6 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.18</radius><length>1.2</length></cylinder></geometry></collision>
+        <visual name="v">
+          <geometry><cylinder><radius>0.18</radius><length>1.2</length></cylinder></geometry>
+          <material><ambient>0.86 0.58 0.22 1</ambient><diffuse>0.86 0.58 0.22 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="pillar_c">
+      <static>true</static>
+      <pose>2.6 4.2 0.6 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.18</radius><length>1.2</length></cylinder></geometry></collision>
+        <visual name="v">
+          <geometry><cylinder><radius>0.18</radius><length>1.2</length></cylinder></geometry>
+          <material><ambient>0.86 0.58 0.22 1</ambient><diffuse>0.86 0.58 0.22 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ============ 俯视相机：录「整个建图过程」的肉眼证据 ============
+         pose=(0,0,9) + pitch=1.5708（90°）→ 镜头正对地面。
+         高度 9 m、水平视场 1.3 rad → 覆盖 2*9*tan(0.65) ≈ 13.6 m，
+         刚好把 12×10 m 场地完整收进画面。
+         ★ 第六个数写 0 = 平视，只能拍到墙顶和天空，这是最常见的错。 -->
+    <model name="bird_cam">
+      <static>true</static>
+      <pose>0 0 9 0 1.5708 0</pose>
+      <link name="link">
+        <sensor name="bird" type="camera">
+          <always_on>1</always_on>
+          <visualize>false</visualize>
+          <topic>/birdview/image</topic>
+          <update_rate>10</update_rate>
+          <camera>
+            <horizontal_fov>1.3</horizontal_fov>
+            <image><width>900</width><height>900</height></image>
+            <clip><near>0.1</near><far>100</far></clip>
+            <noise><type>none</type></noise>
+          </camera>
+        </sensor>
+      </link>
+    </model>
+
+  </world>
+</sdf>

@@ -1,0 +1,9 @@
+/home/nvidia/wallx-env/lib/python3.10/site-packages/torch/cuda/__init__.py:435: UserWarning: 
+    Found GPU0 NVIDIA GB10 which is of cuda capability 12.1.
+    Minimum and Maximum cuda capability supported by this version of PyTorch is
+    (8.0) - (12.0)
+    
+  queued_call()
+[data] 24 frames 320 x 240 DEV cuda
+[init] points=12000 scale0=0.05
+[naive] it     1/150  loss 0.1107  psnr  13.56 dB  N=12000     6.3s

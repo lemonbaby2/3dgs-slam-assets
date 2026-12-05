@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<!--
+  nav_car.urdf —— 给 robot_state_publisher 用的"骨架"
+  ==================================================================
+  为什么已经有 model.sdf 了还要写一个 URDF？
+    · SDF 管"仿真里的物理实体"（碰撞、质量、插件）
+    · URDF 管"TF 树"（谁挂在谁身上、转多少角度）
+    Gazebo 只管物理，不发 base_link→轮子 的 TF；
+    而 RViz 要把车画出来、Nav2 要查 laser 的坐标，就需要这棵树 —— 由
+    robot_state_publisher 读 URDF + 订阅 /joint_states 算出来。
+
+  ★ 三条命名红线（写错了 TF 树会断，且报错信息很含糊）：
+    1) 根 link 必须叫 base_link —— 和 SDF 里差速插件的 <child_frame_id> 一致
+    2) 高度必须和 SDF 对齐（轮半径 0.1、激光 0.30、车体 0.14）
+    3) 轮子关节名要跟 SDF 的关节名一致（wheel_l_joint / wheel_r_joint），
+       否则 /joint_states 里的角度配不到 URDF 关节上，RViz 里轮子不转。
+-->
+<robot name="nav_car">
+
+  <!-- ============ 车身 ============ -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0.14" rpy="0 0 0"/>
+      <geometry><box size="0.60 0.45 0.16"/></geometry>
+      <material name="blue"><color rgba="0.22 0.52 0.90 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.14" rpy="0 0 0"/>
+      <geometry><box size="0.60 0.45 0.16"/></geometry>
+    </collision>
+  </link>
+
+  <!-- ============ 激光雷达 ============ -->
+  <!-- ★★ 这一个 fixed joint 是整章最容易被忽略的一行。
+       不写它，/scan 的 frame_id（nav_car/base_link）在 URDF 里找不到对应 link，
+       slam_toolbox 会一直刷 "Could not transform laser scan"，地图空白。 -->
+  <link name="laser_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.055" length="0.05"/></geometry>
+      <material name="dark"><color rgba="0.12 0.12 0.14 1"/></material>
+    </visual>
+  </link>
+  <joint name="laser_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="laser_link"/>
+    <!-- 和 SDF 里 <sensor> 的 pose 必须一模一样：0.30 m -->
+    <origin xyz="0 0 0.30" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ============ 车载相机 ============ -->
+  <link name="camera_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.05 0.08 0.04"/></geometry>
+      <material name="gray"><color rgba="0.55 0.55 0.58 1"/></material>
+    </visual>
+  </link>
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.30 0 0.20" rpy="0 0.10 0"/>
+  </joint>
+
+  <!-- ============ 左轮 ============ -->
+  <!-- continuous：URDF 里连续转动关节。注意 URDF 允许 continuous，
+       SDF/Harmonic 不允许（那边要 revolute + 大 limit）。这是两个格式的差异，别混。 -->
+  <link name="wheel_l">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.10" length="0.05"/></geometry>
+      <material name="black"><color rgba="0.10 0.10 0.12 1"/></material>
+    </visual>
+  </link>
+  <joint name="wheel_l_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="wheel_l"/>
+    <origin xyz="0 0.20 0.10" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- ============ 右轮 ============ -->
+  <link name="wheel_r">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.10" length="0.05"/></geometry>
+      <material name="black"><color rgba="0.10 0.10 0.12 1"/></material>
+    </visual>
+  </link>
+  <joint name="wheel_r_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="wheel_r"/>
+    <origin xyz="0 -0.20 0.10" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+</robot>

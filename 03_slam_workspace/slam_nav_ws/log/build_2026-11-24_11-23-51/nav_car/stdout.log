@@ -1,0 +1,60 @@
+-- The C compiler identification is GNU 13.3.0
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found ament_cmake: 2.5.6 (/opt/ros/jazzy/share/ament_cmake/cmake)
+-- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
+-- Override CMake install command with custom implementation using symlinks instead of copying resources
+-- Configuring done (0.6s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/nvidia/slam_nav_ws/build/nav_car
+-- Install configuration: ""
+-- Execute custom install script
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/config/nav2_params.yaml
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/config/nav_bridge.yaml
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/config/slam_params.yaml
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/config/slam_params_noloop.yaml
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/urdf/nav_car.urdf
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/worlds/nav_world.sdf
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/rviz/nav.rviz
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/rviz/nav_astar.rviz
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/models/nav_car/model.config
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/models/nav_car/model.sdf
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/launch/build_map.launch.py
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/launch/nav_demo.launch.py
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/launch/publish_map.launch.py
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/.gitkeep
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/README.md
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/nav_map.pgm
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/nav_map.yaml
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/ament_index/resource_index/package_run_dependencies/nav_car
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/ament_index/resource_index/parent_prefix_path/nav_car
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/environment/ament_prefix_path.sh
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/environment/ament_prefix_path.dsv
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/environment/path.sh
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/environment/path.dsv
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/local_setup.bash
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/local_setup.sh
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/local_setup.zsh
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/local_setup.dsv
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/package.dsv
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/ament_index/resource_index/packages/nav_car
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/cmake/nav_carConfig.cmake
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/cmake/nav_carConfig-version.cmake
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/package.xml
+-- Installing: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car
+-- Installing: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/map_goals.py
+-- Installing: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/08_plot_growth.py
+-- Installing: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/odom_tf.py
+-- Installing: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/06_plots.py
+-- Installing: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/goto_goals.py
+-- Installing: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/set_initial_pose.py
+-- Installing: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/auto_explore.py

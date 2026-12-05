@@ -1,0 +1,187 @@
+# =============================================================================
+# slam_params.yaml —— slam_toolbox 的参数（第 8 章 8.4.2 的核心配置）
+# =============================================================================
+# 这份文件回答四个问题：
+#   1) 用哪几个坐标系（TF 树怎么搭）
+#   2) 地图画多细（分辨率）
+#   3) 多久算一次、走多远算"新的一帧"
+#   4) 用哪个优化器把闭环掰回来
+#
+# 大多数参数用默认值就能建 2.4 万 m² 的场地，本课只改 5 个，
+# 每一个改动都在注释里写了"不改会怎样"。
+# =============================================================================
+slam_toolbox:
+  ros__parameters:
+
+    # ---------- 优化器 ----------
+    # Ceres 是 Google 的非线性最小二乘库，比默认的 Karto 求解器
+    # 在回环闭合时更稳（本课场地有闭环，必须用 Ceres）。
+    solver_plugin: solver_plugins::CeresSolver
+    ceres_linear_solver: SPARSE_NORMAL_CHOLESKY
+    ceres_preconditioner: SCHUR_JACOBI
+    ceres_trust_strategy: LEVENBERG_MARQUARDT
+    ceres_dogleg_type: TRADITIONAL_DOGLEG
+    ceres_loss_function: None
+
+    # ---------- 坐标系（REP-105 三件套）----------
+    # 一句话记住：map 是"全局真相"，odom 是"轮子积分"，base_link 是"车自己"。
+    #   map → odom        ← slam_toolbox 算出来的修正量（本课的主角）
+    #   odom → base_link  ← 差速插件的里程计（会漂）
+    #   base_link → laser_link ← URDF 里的固定关节
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_link
+
+    # ---------- 输入 ----------
+    scan_topic: /scan
+    # 必须为 true！否则用墙上时间，和 /scan 的仿真时间戳对不上，
+    # 消息会被 message_filter 全部丢掉，地图一片空白（最经典的坑）。
+    use_sim_time: true
+
+    # ---------- 模式 ----------
+    # mapping = 建图；localization = 纯定位（用已有地图）。
+    # 本课用 mapping。8.7 节的导航会把模式换成 localization + AMCL。
+    mode: mapping
+    use_map_saver: true
+    debug_logging: false
+
+    # ---------- 频率 ----------
+    # 每 2 帧激光处理 1 帧（10 Hz 雷达 → 5 Hz 处理）。
+    # 写 1 是全处理；DGX 上跑得动，但 ARM 机器会掉帧导致 TF 延迟。
+    throttle_scans: 1
+    transform_publish_period: 0.02   # 50 Hz 发 map→odom，比激光还快，TF 才连续
+    map_update_interval: 1.0         # ★ 只改这一个：默认 5 s，截图/录像会"卡住不动"
+
+    # ---------- 地图精度 ----------
+    resolution: 0.05                 # 5 cm/格。写成 0.1 墙会变厚，写 0.02 内存翻 6 倍
+    max_laser_range: 12.0            # 和 SDF 里激光的 <max> 一致；写大了会引入远处噪声
+
+    # ---------- 什么时候算"新的一帧" ----------
+    # 车必须走够 10 cm / 转够 0.1 rad 才新增一个节点。
+    # 太小 → 节点爆炸、优化变慢；太大 → 转弯处地图出现折线。
+    minimum_travel_distance: 0.10
+    minimum_travel_heading: 0.20
+    minimum_time_interval: 0.20
+
+    # ---------- 缓冲与超时 ----------
+    # ★ 本课实测的关键一行：写成 0.2 时，slam_toolbox 按扫描时间戳去查
+    #   odom→base_link，经常抛 ExtrapolationException（TF 比激光晚到几十毫秒），
+    #   于是这一帧被丢弃、位姿不更新 —— 现象是"车跑了 60 m，地图上的车还在原地"，
+    #   地图长成一朵放射状的"扇子"。改成 0.5 让它等一等，问题消失。
+    transform_timeout: 0.5
+    # ★★★ 本课最隐蔽的一个坑，务必理解 ★★★
+    # use_transient_local 决定 slam_toolbox 发 /map 时用的 QoS：
+    #   false（slam_toolbox 的默认值）→ /map 用 **volatile** 发布
+    #   true                        → /map 用 **transient_local**（latched）发布
+    #
+    # 而 nav2 的 map_saver_cli 订阅 /map 时**写死**要求 transient_local + reliable：
+    #     auto map_qos = rclcpp::QoS(1).transient_local().reliable();
+    #
+    # DDS 的兼容性规则是「发布端提供的 Durability 必须 ≥ 订阅端请求的」：
+    #     volatile(0) < transient_local(1)  →  **不兼容，直接连不上**
+    #
+    # 现象（非常迷惑）：
+    #   · ros2 topic info /map 显示 "Publisher count: 1"，看起来一切正常
+    #   · 但 map_saver_cli 报 "[ERROR] Failed to spin map subscription" 然后退出 1
+    #   · 地图还在快速变化时反而能存成功（因为 slam 恰好又发了一帧），
+    #     等地图稳定下来就死活存不出来
+    #   · 换台机器跑同样的命令又成功了（蹭到了别人 transient_local 的发布者）
+    #
+    # 正解：把这一行打开。开了之后 /map 是 latched 的，
+    #       任何时候起 map_saver_cli 都能立刻拿到最后一帧地图。
+    # ★ 这也是 Nav2 官方文档推荐的做法 —— map_server / RViz / map_saver
+    #   要互相配合，发布端就得是 latched。
+    use_transient_local: true
+    tf_buffer_duration: 30.0
+    stack_size_to_use: 40000000      # 40 MB 线程栈：大场地位姿图很大，默认栈会溢出
+    enable_interactive_mode: true    # 允许在 RViz 里手动加闭环（SlamToolboxPlugin）
+
+    # ---------- 扫描匹配 ----------
+    # 扫描匹配器：CSM（相关扫描匹配）在小场景比默认快且稳
+    use_scan_matching: true
+
+    # ★★★ 关掉扫描重心对齐 —— 这是本场地最关键的一个参数 ★★★
+    # use_scan_barycenter 的作用：把"当前这一帧激光的所有点的重心"
+    #   当作扫描匹配的初始位姿。
+    # slam_toolbox 官方文档的原文警告：
+    #   "When the robot is in a symmetric environment, this may cause
+    #    the scan matching to fail."
+    # 原因：重心法天然偏向"离得最近的那面墙"。
+    #   本场地是**环形走廊**，两侧都是平行的长直墙 ——
+    #   激光打到的点重心永远偏向其中一侧，
+    #   于是每一帧的匹配都在往墙上"贴"，累积起来就是
+    #   **地图上大片放射状扇形拖影**（车明明走的是直线，地图却像被拉扯过）。
+    #
+    # 改成 false 后，匹配改用整帧激光与地图的**扫描匹配（scan-to-map）**，
+    #   不再依赖重心，墙面平行也不会偏。
+    # ★ 这是"参数不改代码，地图从乱变正"的最典型一例。
+    use_scan_barycenter: false
+    scan_buffer_size: 10
+    scan_buffer_maximum_scan_distance: 10.0
+    link_match_minimum_response_fine: 0.1
+    link_scan_maximum_distance: 1.5
+    do_loop_closing: false            # ★ 环形走廊必须有回环，否则漂移无法修正
+    # ★★★ 这是"关闭回环"的对照参数 ★★★
+    # 用途：与 slam_params.yaml（开回环）做对比演示。
+    #
+    # 【开回环 vs 关回环，课堂要讲清楚的差别】
+    #   开回环（slam_params.yaml）：
+    #     地图闭合、误差被修正，是真实工程的正确做法。
+    #     代价：回环一旦误配，位姿图被拉歪，地图出现放射状拖影。
+    #   关回环（本文件）：
+    #     永远不会误配，结构清晰，缺点是**漂移无法修正**，
+    #     地图一圈走下来对不齐。
+    #
+    # 【怎么在课堂上对比】
+    #   1) 先用 slam_params.yaml 跑一遍，地图闭合但可能有拖影
+    #   2) 再用本文件跑一遍，结构清晰但不闭合
+    #   3) 结论："回环不是越多越好，判据宁严勿松"
+    #
+    # 用法：
+    #   sed -i 's|config/slam_params.yaml|config/slam_params_noloop.yaml|' \
+    #       ~/slam_nav_ws/src/nav_car/launch/build_map.launch.py
+    #   （或直接用 launch 参数覆盖，见 README）
+    #
+    # ★★ 关于回环判据的三个参数（本课反复调过）★★
+    #   loop_match_minimum_response_fine  —— 细匹配的最低得分（0~1）
+    #   loop_match_minimum_response_coarse —— 粗匹配的最低得分
+    #   loop_search_maximum_distance      —— 只在多远以内找回环候选
+    #   loop_match_minimum_chain_size     —— 候选链至少要有多少节点
+    #
+    # 回环是 SLAM 的"灵魂"，也是它的"噩梦"：
+    #   ★ 找不到回环 → 里程计漂移无法修正，地图慢慢歪掉
+    #   ★ 找错回环   → 位姿图被硬生生拉歪，地图上出现大范围放射状拖影
+    #     （我们在这个场地实测过：阈值太松时地图直接崩成"蜘蛛网"）
+    #
+    # 现在的取值是"宁可漏回环，不可错回环"：
+    #   细匹配 0.70 / 粗匹配 0.50 / 搜索半径 1.5 m / 链长 ≥20
+    # 效果：闭环仍会发生，但不会误配。
+    # 想看"回环被禁用"的样子（结构清晰但不闭合），
+    # 用 config/slam_params_noloop.yaml 那一套。
+    loop_search_maximum_distance: 1.5
+    loop_match_minimum_chain_size: 20
+    loop_match_maximum_variance_coarse: 3.0
+    loop_match_minimum_response_coarse: 0.50
+    loop_match_minimum_response_fine: 0.70
+
+    # ---------- 相关性搜索（CSM 的网格）----------
+    correlation_search_space_dimension: 0.5
+    correlation_search_space_resolution: 0.01
+    correlation_search_space_smear_deviation: 0.1
+
+    # ---------- 回环搜索窗口 ----------
+    loop_search_space_dimension: 8.0
+    loop_search_space_resolution: 0.05
+    loop_search_space_smear_deviation: 0.03
+
+    # ---------- 里程计约束的权重 ----------
+    # 0.3 表示"里程计只信三成"：轮子打滑时不会被带跑偏。
+    # 写 1.0 就是把里程计当真，闭环时会出现"两段墙错开"。
+    distance_variance_penalty: 0.5
+    angle_variance_penalty: 1.0
+    fine_search_angle_offset: 0.00349
+    coarse_search_angle_offset: 0.349
+    coarse_angle_resolution: 0.0349
+    minimum_angle_penalty: 0.9
+    minimum_distance_penalty: 0.5
+    use_response_expansion: true

@@ -1,0 +1,91 @@
+# =============================================================================
+# nav_bridge.yaml —— 第 8 章建图/导航的「翻译对照表」
+# =============================================================================
+# Gazebo 与 ROS 2 是两个独立进程，中间靠 ros_gz_bridge 逐条转译。
+# 下面每一条都是一次翻译：谁的名字、什么消息类型、往哪个方向翻。
+#
+# 五个字段（少一个 bridge 会静默跳过这一条，不报错）：
+#   ros_topic_name / gz_topic_name / ros_type_name / gz_type_name / direction
+#
+# 三个最常见错误（本课全都踩过）：
+#   1) 话题名不写开头的 "/"        → 两边生成成不同名字，Publisher 有、数据没有
+#   2) 方向写反（cmd_vel 写成 GZ_TO_ROS）→ 发指令车不动
+#   3) gz 类型名写错（Twist vs TwistStamped）→ 启动即报 Unsupported types
+# =============================================================================
+
+# --- 1. 时钟：仿真时间 ------------------------------------------------------
+# 必须桥！不桥的话 ROS 侧用"墙上时间"，而 /odom、/scan 的时间戳是仿真时间，
+# 两者差几十秒 → slam_toolbox 报 "Message Filter dropping message"，
+# TF 查询永远失败，地图一张都不出。这是建图卡住的第一大原因。
+- ros_topic_name: "/clock"
+  gz_topic_name: "/clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS
+
+# --- 2. 速度指令：ROS → Gazebo ---------------------------------------------
+# 我们的 auto_explore.py 在 ROS 侧发 geometry_msgs/Twist，
+# Gazebo 的 DiffDrive 插件订阅 gz.msgs.Twist，两者一一对应。
+- ros_topic_name: "/cmd_vel"
+  gz_topic_name: "/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+# --- 3. 里程计：Gazebo → ROS -----------------------------------------------
+# DiffDrive 插件按轮速积分的位姿。它是 SLAM 的"先验"，
+# 精度不高（会漂），slam_toolbox 的工作就是用激光把它掰回来。
+- ros_topic_name: "/odom"
+  gz_topic_name: "/odom"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+# --- 4. TF：本课不用桥接！-------------------------------------------------
+# 原方案是把 gz 的 /model/nav_car/tf（Pose_V）桥到 ROS /tf。
+# 实测：时间戳精度不够，slam_toolbox 按 /scan 的时间戳查 TF 会抛
+#       ExtrapolationException（往未来外推），那一帧被丢弃，
+#       于是"车在跑、地图不动"，地图长成一朵放射状的扇子。
+# 现方案：odom→base_link 由 scripts/odom_tf.py 在 ROS 侧用 /odom 直接发，
+#       时间戳与 /scan 同源同钟。下面这条保持注释状态即可；
+#       要做对照实验时把它取消注释、并把 model.sdf 的 publish_odom_tf 改 true。
+#
+# - ros_topic_name: "/tf"
+#   gz_topic_name: "/model/nav_car/tf"
+#   ros_type_name: "tf2_msgs/msg/TFMessage"
+#   gz_type_name: "gz.msgs.Pose_V"
+#   direction: GZ_TO_ROS
+#
+
+# --- 5. 激光雷达：Gazebo → ROS ---------------------------------------------
+# SLAM 的唯一输入。LaserScan 的 frame_id 由传感器所在的 link 名决定
+# （这里是 nav_car/base_link），所以 URDF 里的 link 名必须和 SDF 一致，
+# 否则 TF 查不到，slam_toolbox 会说 "Could not transform laser scan"。
+- ros_topic_name: "/scan"
+  gz_topic_name: "/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+# --- 6. 关节状态：给 robot_state_publisher 画轮子 ---------------------------
+- ros_topic_name: "/joint_states"
+  gz_topic_name: "/joint_states"
+  ros_type_name: "sensor_msgs/msg/JointState"
+  gz_type_name: "gz.msgs.Model"
+  direction: GZ_TO_ROS
+
+# --- 7. 车载相机：拍"车眼里的走廊"，报告配图用 -----------------------------
+- ros_topic_name: "/camera/image"
+  gz_topic_name: "/camera/image"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "gz.msgs.Image"
+  direction: GZ_TO_ROS
+
+# --- 8. 俯视相机：录整个建图过程 -------------------------------------------
+# 900×900 @10 Hz。它不属于导航链路，纯"肉眼证据"：
+# 学生能看到车真的绕过中央块一圈，而不是在原地空转。
+- ros_topic_name: "/birdview/image"
+  gz_topic_name: "/birdview/image"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "gz.msgs.Image"
+  direction: GZ_TO_ROS

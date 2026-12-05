@@ -1,0 +1,49 @@
+-- Found ament_cmake: 2.5.6 (/opt/ros/jazzy/share/ament_cmake/cmake)
+-- Override CMake install command with custom implementation using symlinks instead of copying resources
+-- Configuring done (0.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/nvidia/slam_nav_ws/build/nav_car
+-- Install configuration: ""
+-- Execute custom install script
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/config/nav2_params.yaml
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/config/nav_bridge.yaml
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/config/slam_params.yaml
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/config/slam_params_noloop.yaml
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/urdf/nav_car.urdf
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/worlds/nav_world.sdf
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/rviz/nav.rviz
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/rviz/nav_astar.rviz
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/rviz/slam_build.rviz
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/models/nav_car/model.config
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/models/nav_car/model.sdf
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/launch/__pycache__/build_map.launch.cpython-312.pyc
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/launch/build_map.launch.py
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/launch/nav_demo.launch.py
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/launch/publish_map.launch.py
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/.gitkeep
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/README.md
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/nav_map.pgm
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/nav_map.yaml
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/ament_index/resource_index/package_run_dependencies/nav_car
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/ament_index/resource_index/parent_prefix_path/nav_car
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/environment/ament_prefix_path.sh
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/environment/ament_prefix_path.dsv
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/environment/path.sh
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/environment/path.dsv
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/local_setup.bash
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/local_setup.sh
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/local_setup.zsh
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/local_setup.dsv
+-- Symlinking: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/package.dsv
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/ament_index/resource_index/packages/nav_car
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/cmake/nav_carConfig.cmake
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/cmake/nav_carConfig-version.cmake
+-- Up-to-date symlink: /home/nvidia/slam_nav_ws/install/nav_car/share/nav_car/package.xml
+-- Up-to-date: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car
+-- Up-to-date: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/map_goals.py
+-- Up-to-date: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/08_plot_growth.py
+-- Up-to-date: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/odom_tf.py
+-- Up-to-date: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/06_plots.py
+-- Up-to-date: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/goto_goals.py
+-- Up-to-date: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/set_initial_pose.py
+-- Up-to-date: /home/nvidia/slam_nav_ws/install/nav_car/lib/nav_car/auto_explore.py
